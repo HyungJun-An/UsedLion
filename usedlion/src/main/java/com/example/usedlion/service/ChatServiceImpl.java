@@ -61,6 +61,11 @@ public class ChatServiceImpl extends TextWebSocketHandler implements ChatService
 
     private final ChatRepository chatRepository;
     private final ObjectMapper objectMapper;
+    private final ChatWriteBuffer chatWriteBuffer;
+
+    // true(기본): 메시지를 모아서 저장(ChatWriteBuffer) / false: 메시지마다 바로 저장·커밋 (개선 전, 비교용)
+    @Value("${chat.persist.batch:true}")
+    private boolean batchPersist;
 
     /**
      * 클라이언트 연결 성립 시 호출되는 메서드
@@ -186,8 +191,23 @@ public class ChatServiceImpl extends TextWebSocketHandler implements ChatService
         String content = messageMap.get("content").toString();
 
         Chat chat = new Chat(postId,null, userId, content);
-        Chat savedMessage = chatRepository.save(chat);
 
+        if (!batchPersist) {
+            // 개선 전: 요청 스레드가 INSERT + COMMIT 을 직접 기다린다
+            broadcastSavedMessage(chatRepository.save(chat), session);
+            return;
+        }
+
+        // 개선 후: 저장 대기열에 넣고 바로 반환. 저장(커밋)이 끝난 뒤 저장 스레드가 브로드캐스트한다.
+        boolean accepted = chatWriteBuffer.submit(chat,
+                saved -> broadcastSavedMessage(saved, session),
+                () -> safeSend(session, new TextMessage("{\"error\": \"메시지 저장에 실패했습니다.\"}")));
+        if (!accepted) {
+            safeSend(session, new TextMessage("{\"error\": \"서버가 바빠 메시지를 받지 못했습니다. 다시 보내 주세요.\"}"));
+        }
+    }
+
+    private void broadcastSavedMessage(Chat savedMessage, WebSocketSession session) {
         Map<String, Object> broadcastMessage = Map.of(
                 "type", "MESSAGE",
                 "id", savedMessage.getMsgId(),
@@ -196,8 +216,11 @@ public class ChatServiceImpl extends TextWebSocketHandler implements ChatService
                 "content", savedMessage.getContent(),
                 "timestamp", savedMessage.getCreatedAt()
         );
-
-        broadcastToPost(postId, new TextMessage(objectMapper.writeValueAsString(broadcastMessage)), session);
+        try {
+            broadcastToPost(savedMessage.getPostId(), new TextMessage(objectMapper.writeValueAsString(broadcastMessage)), session);
+        } catch (IOException e) {
+            log.error("브로드캐스트 메시지 변환 실패 id={}", savedMessage.getMsgId(), e);
+        }
     }
 
     /**

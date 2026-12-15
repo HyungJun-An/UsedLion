@@ -1,0 +1,109 @@
+{
+    "metrics": {
+        "chat_expected": {
+            "rate": 7037.926586706962,
+            "count": 2543636
+        },
+        "data_sent": {
+            "rate": 12258.734723072,
+            "count": 4430532
+        },
+        "ws_session_duration": {
+            "p(95)": 354935.0567776,
+            "p(99)": 357339.59337858,
+            "max": 358364.347742,
+            "avg": 327981.1739066502,
+            "p(50)": 327974.20441849995
+        },
+        "ws_msgs_sent": {
+            "count": 50874,
+            "rate": 140.76207333601585
+        },
+        "checks": {
+            "passes": 800,
+            "fails": 0,
+            "value": 1
+        },
+        "data_received": {
+            "rate": 967141.4373220919,
+            "count": 349542688
+        },
+        "iteration_duration": {
+            "avg": 165495.3778143063,
+            "p(50)": 150514.450805,
+            "p(95)": 351950.0966102,
+            "p(99)": 356738.38639844,
+            "max": 358364.703769
+        },
+        "chat_received": {
+            "count": 2543636,
+            "rate": 7037.926586706962
+        },
+        "vus": {
+            "value": 800,
+            "min": 10,
+            "max": 800
+        },
+        "ws_sessions": {
+            "count": 800,
+            "rate": 2.213501172874409
+        },
+        "iterations": {
+            "count": 1600,
+            "rate": 4.427002345748818
+        },
+        "ws_connect_failed": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count==0": false
+            }
+        },
+        "chat_delivery_ms": {
+            "avg": 32.94158008457185,
+            "p(50)": 25,
+            "p(95)": 76,
+            "p(99)": 148,
+            "max": 546,
+            "thresholds": {
+                "p(99)<1000": false,
+                "p(95)<500": false
+            }
+        },
+        "vus_max": {
+            "value": 800,
+            "min": 800,
+            "max": 800
+        },
+        "ws_connecting": {
+            "p(95)": 11.293784349999997,
+            "p(99)": 27.82230363999999,
+            "max": 438.732566,
+            "avg": 8.290091691250007,
+            "p(50)": 5.59254
+        },
+        "ws_msgs_received": {
+            "count": 2584526,
+            "rate": 7151.064165405505
+        },
+        "chat_sent": {
+            "count": 50874,
+            "rate": 140.76207333601585
+        }
+    },
+    "root_group": {
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {
+                "ws 101": {
+                    "name": "ws 101",
+                    "path": "::ws 101",
+                    "id": "e5b0306734b265e58be697d8196fbcbd",
+                    "passes": 800,
+                    "fails": 0
+                }
+            }
+    }
+}
